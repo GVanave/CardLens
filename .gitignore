@@ -1,0 +1,37 @@
+# Secrets
+.env
+.env.*
+
+# Models (too large for GitHub)
+*.gguf
+VisionPsy2-850M-GGUF/
+.cache/
+
+# Third-party detector (clone separately, see README)
+id-card-detector/
+
+# Card photos and results (personal data)
+test_data/
+templet*
+capture_*.jpg
+card_*.jpg
+*_detected.jpg
+*_card.png
+*_result.txt
+*_result.json
+*_text.txt
+*_text.json
+
+# Python and logs
+__pycache__/
+*.pyc
+venv/
+.venv/
+llama-server.log
+.allinone/
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
