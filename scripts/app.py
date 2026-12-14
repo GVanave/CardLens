@@ -21,7 +21,7 @@ import time
 import cv2
 import gradio as gr
 
-import card_detect_read as cdr
+import scripts.card_detect_read as cdr
 
 # Status box colours: border, then background and text for light mode and for dark mode.
 COLORS = {
