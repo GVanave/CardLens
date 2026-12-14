@@ -230,6 +230,35 @@ A date is **rejected** when the month isn't 01–12, the day doesn't exist (e.g.
 - The detector returns a straight box, so a strongly tilted card isn't straightened. Hold the card flat and straight to the camera.
 - Dates are read day first. A month-first date such as `08/31/2031` is only recognised when the day is above 12.
 
+## Roadmap
+
+### 1. Fine-tuning the small language model (SLM)
+
+VisionPsy2-850M is a general vision model. Fine-tuning it on cards should make it much more accurate at reading names, card numbers and dates, while staying small enough to run offline.
+
+- [ ] **Build a dataset:** images of synthetic and specimen cards (e.g. "Erika Mustermann") with the correct answer as JSON (`name`, `card_number`, `valid_until`). No real personal data.
+- [ ] **Augment realistically:** blur, glare, low light, rotation, perspective, fingers over the edge and cluttered backgrounds, so the model learns from photos like the ones users really take.
+- [ ] **Teach the hard cases:** similar characters (1/7, 0/O/8, 1/I), two-line names, month/year-only dates, and "unreadable": the model should answer with an empty string instead of guessing.
+- [ ] **Train efficiently:** LoRA or QLoRA adapters on the language part, which works on a single consumer GPU.
+- [ ] **Measure before and after:** exact match per field, character error rate, date accuracy, and how often the model returns a wrong answer instead of an empty one, on a fixed test set never used for training.
+- [ ] **Export for llama.cpp:** merge the adapters, convert to GGUF and quantize (e.g. `q4_k_m`), so the fine-tuned model is a drop-in replacement through `--model`.
+
+### 2. Deploying the application
+
+- [ ] **Docker:** one `docker compose up` that starts `llama-server` with the model and the web app, with versions pinned, on CPU or GPU.
+- [ ] **REST API:** an HTTP endpoint (e.g. `POST /read-card`, photos in, JSON out), so other systems can use CardLens without the web page.
+- [ ] **Desktop app:** a Windows installer that includes Python, the detector and the model, so no setup is needed.
+- [ ] **Phone access:** HTTPS for the web app, which phone browsers require for the camera.
+- [ ] **Edge devices:** running on small offline hardware such as an NVIDIA Jetson or a mini PC, for reception desks or kiosks.
+- [ ] **Privacy by design:** no storage of photos by default, automatic deletion of results, and an audit log without personal data, in line with the GDPR.
+
+### 3. Other improvements
+
+- [ ] **Automatic capture:** the camera takes the photos by itself as soon as the card is detected, sharp, well lit and held still, with live instructions on screen.
+- [ ] **Faster detector:** a small YOLO model trained on cards, fast enough to check every camera frame.
+- [ ] **Straightening:** detect the card's corners and flatten tilted cards before reading.
+- [ ] **MRZ cross-check:** read the machine-readable zone of ID cards and passports and compare its check digits with the printed number and expiry date.
+
 ## Privacy
 
 Everything runs locally: photos and results are never sent anywhere. Card photos and results contain personal data, so `.gitignore` keeps `test_data/`, captured photos and all result files out of the repository. Don't commit real cards.
